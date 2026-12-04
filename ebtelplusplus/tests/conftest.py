@@ -13,12 +13,12 @@ def pytest_addoption(parser):
     )
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def ebtel_idl_path(request):
     return request.config.getoption("--ebtel_idl_path")
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def idl_executable(request):
     return request.config.getoption("--idl_executable")
 
