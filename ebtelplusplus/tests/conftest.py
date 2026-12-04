@@ -6,6 +6,9 @@ def pytest_addoption(parser):
         "--ebtel_idl_path", action="store", default=None, help="Path to EBTEL IDL code"
     )
     parser.addoption(
+        '--idl_executable', action='store', default=None, help="Path to top level of IDL executable directory."
+    )
+    parser.addoption(
         '--plot_idl_comparisons', action='store_true', default=False, help='Plot IDL results against ebtel++'
     )
 
@@ -13,6 +16,11 @@ def pytest_addoption(parser):
 @pytest.fixture
 def ebtel_idl_path(request):
     return request.config.getoption("--ebtel_idl_path")
+
+
+@pytest.fixture
+def idl_executable(request):
+    return request.config.getoption("--idl_executable")
 
 
 @pytest.fixture

@@ -23,6 +23,9 @@ private:
   /* Results structure */
   Results results;
 
+  /* Terms structure */
+  Terms terms;
+
   /* Current state of the system */
   state_type __state;
 
@@ -61,9 +64,6 @@ public:
 
   /* Parameter structure*/
   static Parameters parameters;
-
-  /* Terms structure */
-  static Terms terms;
   
   // Constructor
   // @config main configuration file

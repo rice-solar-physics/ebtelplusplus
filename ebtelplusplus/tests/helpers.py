@@ -21,10 +21,9 @@ _UNITS_MAPPING = {
 }
 
 
-def generate_idl_test_data(ebtel_idl_path, config):
+def generate_idl_test_data(idl_env, config, save_vars=None):
     # Import here to avoid making this a hard dependency for this whole
     # script.
-    import hissw
     flags = []
     if not config['dem_use_new_tr_method']:
         flags += ['dem_old']
@@ -59,17 +58,17 @@ def generate_idl_test_data(ebtel_idl_path, config):
         'flags': flags,
         **keywords,
     }
-    idl = hissw.Environment(extra_paths=[ebtel_idl_path], idl_only=True)
     script = """time = {{ time | force_double_precision }}
 heat = {{ heat | force_double_precision }}
 loop_length = {{ loop_length | force_double_precision }}
 ebtel2,time,heat,loop_length,temperature,density,pressure,velocity,$
+    ta,na,pa,c_1_ratio,$
     a_tr={{ a_tr | force_double_precision }},$
     a_c={{ a_c | force_double_precision }},$
     a_0={{ a_0 | force_double_precision }},$
     l_fact={{ l_fact | force_double_precision }}{% if flags %}, /{{ flags | join(', /') }}{% endif %}
     """
-    return idl.run(script, args=args)
+    return idl_env.run(script, args=args, save_vars=save_vars)
 
 
 def read_test_data(data_filename, variables):
@@ -91,14 +90,14 @@ def read_test_data(data_filename, variables):
     """
     data_dir = pathlib.Path(get_pkg_data_path('data', package='ebtelplusplus.tests'))
     data = np.loadtxt(data_dir / data_filename)
-    return {v: u.Quantity(data[:, i], _UNITS_MAPPING[v]) for i, v in enumerate(variables)}
+    return {v: u.Quantity(data[:, i], _UNITS_MAPPING.get(v, '')) for i, v in enumerate(variables)}
 
 
-def read_idl_test_data(data_filename, ebtel_idl_path, config):
-    varnames = ['time', 'temperature', 'density', 'pressure', 'velocity']
+def read_idl_test_data(data_filename, idl_env, config):
+    varnames = ['time', 'temperature', 'density', 'pressure', 'velocity', 'c_1_ratio']
     # Generate and save if it does not exist
-    if ebtel_idl_path is not None:
-        data = generate_idl_test_data(ebtel_idl_path, config)
+    if idl_env is not None:
+        data = generate_idl_test_data(idl_env, config, save_vars=varnames)
         data_array = np.zeros(data['time'].shape+(len(data),))
         for i, v in enumerate(varnames):
             data_array[:, i] = data[v]
@@ -116,27 +115,36 @@ def read_hydrad_test_data(tau, heating):
 
 def plot_comparison(r_cpp, r_idl):
     import matplotlib.pyplot as plt
-    fig = plt.figure(figsize=(8,9),layout='constrained')
-    ax = fig.add_subplot(311)
+    fig = plt.figure(figsize=(8,11),layout='constrained')
+    ax = fig.add_subplot(411)
     ax.plot(r_cpp.time, r_cpp.electron_temperature, label='ebtel++')
     ax.plot(r_idl['time'], r_idl['temperature'], label='IDL')
     ax.set_xlabel('$t$ [s]')
     ax.set_ylabel('$T$ [K]')
     ax.legend()
-    ax = fig.add_subplot(312,sharex=ax)
+    ax.label_outer()
+    ax = fig.add_subplot(412,sharex=ax)
     ax.plot(r_cpp.time, r_cpp.density)
     ax.plot(r_idl['time'], r_idl['density'])
-    ax.set_xlabel('$t$ [s]')
     ax.set_ylabel('$n$ [cm$^{-3}$]')
-    ax = fig.add_subplot(313)
-    ax.plot(r_cpp.time, (r_cpp.electron_temperature-r_idl['temperature'])/r_idl['temperature'],
-             label='$T$')
-    ax.plot(r_cpp.time, (r_cpp.density-r_idl['density'])/r_idl['density'],
-             label='$n$')
+    ax.label_outer()
+    ax = fig.add_subplot(413)
+    ax.plot(r_cpp.time, r_cpp.tr_corona_radiative_loss_ratio)
+    ax.plot(r_idl['time'], r_idl['c_1_ratio'])
+    ax.set_ylabel(r'$c_1$')
+    ax.label_outer()
+    ax = fig.add_subplot(414, sharex=ax)
+    with np.errstate(divide='ignore'):
+        ax.plot(r_cpp.time, (r_cpp.electron_temperature-r_idl['temperature'])/r_idl['temperature'],
+                label='$T$')
+        ax.plot(r_cpp.time, (r_cpp.density-r_idl['density'])/r_idl['density'],
+                label='$n$')
+        ax.plot(r_cpp.time, (r_cpp.tr_corona_radiative_loss_ratio-r_idl['c_1_ratio'])/r_idl['c_1_ratio'],
+                label='$c_1$')
     ax.axhline(y=0, color='k', ls='--')
     ax.axhline(y=0.1, color='k', ls=':')
     ax.axhline(y=-0.1, color='k', ls=':')
-    ax.set_ylim(-0.5,0.5)
+    ax.set_ylim(-1, 1)
     ax.set_xlabel('$t$ [s]')
     ax.set_ylabel(r'$(q_\mathrm{C++} - q_\mathrm{IDL}) / q_\mathrm{IDL}$')
     ax.legend()
