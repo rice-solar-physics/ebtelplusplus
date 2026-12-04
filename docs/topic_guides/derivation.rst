@@ -270,3 +270,36 @@ Using this and adding Eqs. :eq:`ebtel-electron-pressure` and :eq:`ebtel-ion-pres
 
 Note that these expressions are equivalent to the expanding cross-section EBTEL equations given
 in :cite:t:`cargill_static_2022`.
+
+Modifications for Additional Species
+------------------------------------
+
+In Eqs. :eq:`eqs-of-state`, it is assumed that the plasma is a pure H plasma such that :math:`n=n_e=n_i=n_p=n_\mathrm{H}`.
+We can slightly relax that assumption by introducing a He component to the plasma such that,
+
+.. math::
+
+    n_e &= n_p = n_\mathrm{H} + 2n_\mathrm{He},\\
+    n_i &= n_\mathrm{H} + n_\mathrm{He}.
+
+As such, the equation of state for the ions becomes,
+
+.. math::
+
+    p_i = n_ik_BT_i = \frac{1+n_\mathrm{H}/n_\mathrm{He}}{1+2n_\mathrm{H}/n_\mathrm{He}}nk_BT_i = fnk_BT_i,
+
+where as before, :math:`n=n_e=n_p` and,
+
+.. math::
+
+    f = \frac{1+n_\mathrm{H}/n_\mathrm{He}}{1+2n_\mathrm{H}/n_\mathrm{He}}.
+
+Note that introducing this factor requires the modification :math:`\xi\to\xi/f` in Eq. :eq:`ebtel-density`.
+The ratio :math:`n_\mathrm{H}/n_\mathrm{He}` is controlled by the `~ebtelplusplus.models.PhysicsModel.helium_to_hydrogen_ratio`.
+Under the single-fluid assumption, the total pressure then becomes,
+
+.. math::
+
+    p &= p_e + p_i, \\
+      &= nk_BT_e + fnk_BT_i = nk_BT + fnk_BT, \\
+      &= (1+f)nk_BT = \frac{2+3n_\mathrm{H}/n_\mathrm{He}}{1+2n_\mathrm{H}/n_\mathrm{He}}nk_BT.

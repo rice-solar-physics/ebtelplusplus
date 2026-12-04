@@ -6,7 +6,6 @@ Loop object that will hold all information about the loop and be evolved in time
 #include "loop.h"
 
 Parameters Loop::parameters;
-Terms Loop::terms;
 HEATER Loop::heater;
 
 Loop::Loop(py::dict& config)
@@ -74,11 +73,6 @@ Loop::Loop(py::dict& config)
 
   // Call the setup function
   Setup();
-}
-
-Loop::Loop(void)
-{
-  heater = new Heater();
 }
 
 Loop::~Loop(void)
@@ -289,7 +283,7 @@ void Loop::CalculateDerivatives(const state_type &state, state_type &derivs, dou
     dpe_dt = 0.5*(tmp_dpe_dt + dpi_dt);
     dpi_dt = 0.5*(tmp_dpe_dt + dpi_dt);
   }
-  dn_dt = -xi*c2*GAMMA_MINUS_ONE/((1+xi)*c3*GAMMA*BOLTZMANN_CONSTANT*state[3])*(
+  dn_dt = -(xi/parameters.boltzmann_correction)*c2*GAMMA_MINUS_ONE/((1+(xi/parameters.boltzmann_correction))*c3*GAMMA*BOLTZMANN_CONSTANT*state[3])*(
     parameters.area_ratio_tr_corona*R_c*(c1 - parameters.loop_length_ratio_tr_corona) +
     parameters.area_ratio_0_corona*(f_e + f_i)/parameters.loop_length_corona
   );

@@ -5,4 +5,5 @@ prune build
 prune docs/_build
 prune docs/api
 prune docs/generated
+prune ebtelplusplus/tests/data/*.txt
 global-exclude *.pyc *.o
