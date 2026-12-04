@@ -147,8 +147,8 @@ class DemModel:
     """
     calculate_dem: bool = False
     use_new_tr_method: bool = True
-    temperature_bins: int = 451
-    temperature_min: u.Quantity[u.K] = 10**4*u.K
+    temperature_bins: int = 401
+    temperature_min: u.Quantity[u.K] = 10**4.5*u.K
     temperature_max: u.Quantity[u.K] = 10**8.5*u.K
 
     def to_dict(self):
