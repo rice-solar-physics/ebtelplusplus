@@ -525,12 +525,14 @@ double Loop::CalculateC1(double temperature_e, double temperature_i, double dens
 
   if(density_ratio<1.0)
   {
-    c1 = (2.0*c1_eqm0*loss_correction*gravity_correction + parameters.c1_conduction*(1.0/density_ratio - 1.0))/(1.0 + 1.0/density_ratio);
+    c1 = (2.0*c1_eqm0 + parameters.c1_conduction*(1.0/density_ratio - 1.0))/(1.0 + 1.0/density_ratio);
   }
   else
   {
-    c1 = gravity_correction*loss_correction*(2.0*c1_eqm0 + parameters.c1_radiation*(density_ratio - 1.0))/(1.0 + density_ratio);
+    c1 = (2.0*c1_eqm0 + parameters.c1_radiation*(density_ratio - 1.0))/(1.0 + density_ratio);
   }
+
+  c1 *= gravity_correction*loss_correction;
 
   return c1;
 }
