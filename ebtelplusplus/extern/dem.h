@@ -27,8 +27,11 @@ public:
   /* Loop object */
   LOOP loop;
 
-  /* Method option for DEM TR calculation */
+  /* Option for DEM TR calculation */
   bool use_new_method;
+
+  /* Option for applying correction to TR DEM */
+  bool use_c1_tr_correction;
 
   /* Temperature range */
   std::vector<double> __temperature;

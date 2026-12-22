@@ -66,6 +66,7 @@ Loop::Loop(py::dict& config)
   if(parameters.calculate_dem)
   {
     parameters.dem_use_new_tr_method = config["dem_use_new_tr_method"].cast<bool>();
+    parameters.dem_use_c1_tr_correction = config["dem_use_c1_tr_correction"].cast<bool>();
     parameters.dem_temperature_bins = config["dem_temperature_bins"].cast<int>();
     parameters.dem_temperature_min = config["dem_temperature_min"].cast<float>();
     parameters.dem_temperature_max = config["dem_temperature_max"].cast<float>();

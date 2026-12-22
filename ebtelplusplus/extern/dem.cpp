@@ -16,6 +16,7 @@ Dem::Dem(LOOP loop_object)
   loop = loop_object;
   // Set some parameters for later calculations
   use_new_method = loop->parameters.dem_use_new_tr_method;
+  use_c1_tr_correction = loop->parameters.dem_use_c1_tr_correction;
   // Configure temperature vector from inputs
   int nbins = loop->parameters.dem_temperature_bins;
   double temperature_min = loop->parameters.dem_temperature_min;
@@ -60,7 +61,8 @@ void Dem::CalculateDEM(int i)
   double velocity = loop->CalculateVelocity();
   double scale_height = loop->CalculateScaleHeight(loop_state[3],loop_state[4]);
   double f_e = loop->CalculateThermalConduction(loop_state[3],loop_state[2],"electron");
-  double R_tr = loop->CalculateC1(loop_state[3],loop_state[4],loop_state[2])*pow(loop_state[2],2)*loop->CalculateRadiativeLoss(loop_state[3])*loop->parameters.loop_length_corona;
+  double c_1 = loop->CalculateC1(loop_state[3],loop_state[4],loop_state[2]);
+  double R_tr = c_1*pow(loop_state[2],2)*loop->CalculateRadiativeLoss(loop_state[3])*loop->parameters.loop_length_corona;
   // Calculate coronal temperature range
   double temperature_corona_max = fmax(loop_state[3]/loop->CalculateC2(),1.1e+4);
   double temperature_corona_min = fmax(loop_state[3]*(2.0 - 1.0/loop->CalculateC2()),1.0e+4);
@@ -93,13 +95,35 @@ void Dem::CalculateDEM(int i)
         if(tmp_dem_tr[j] < 0.0)
         {
           dem_tr_negative=true;
-          std::cout << "Negative DEM at timestep " << i << std::endl;
+          std::cerr << "Negative TR DEM at timestep " << i << ". Using previous timestep." << std::endl;
           j = -1;
           continue;
         }
       }
     }
   }
+
+  // Apply correction such that int(dem_tr,rad_loss)/int(dem_c,rad_loss) == c_1
+  if(use_c1_tr_correction)
+  {
+    double coronal_integral = 0.0;
+    double tr_integral = 0.0;
+    for(int j=0;j<__temperature.size();j++)
+    {
+      // The integral of the DEM weighted by the radiative loss is approximated as
+      // sum_i dT_i * DEM(T_i) * Lambda(T_i) = sum_i ln(10)*dlogT*T_i * DEM(T_i) * Lambda(T_i)
+      // where the factors of ln(10)*dlogT are not included as they factor out in the ratio of
+      // the two integrals.
+      coronal_integral += __temperature[j] * __radiative_loss[j] * tmp_dem_corona[j];
+      tr_integral += __temperature[j] * __radiative_loss[j] * tmp_dem_tr[j];
+    }
+    double dem_tr_correction = c_1 * coronal_integral / tr_integral;
+    for(int j=0;j<__temperature.size();j++)
+    {
+      tmp_dem_tr[j] = dem_tr_correction * tmp_dem_tr[j];
+    }
+  }
+
   if(i>=loop->parameters.N)
   {
     dem_TR.push_back(tmp_dem_tr);

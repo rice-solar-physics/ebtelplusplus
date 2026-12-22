@@ -75,6 +75,7 @@ struct Parameters {
   bool use_lookup_table_losses;
   /* DEM calculation parameters */
   bool dem_use_new_tr_method;
+  bool dem_use_c1_tr_correction;
   int dem_temperature_bins;
   double dem_temperature_min;
   double dem_temperature_max;
