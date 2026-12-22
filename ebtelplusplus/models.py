@@ -123,7 +123,7 @@ class SolverModel:
 
 @dataclasses.dataclass
 class DemModel:
-    """
+    r"""
     ebtelplusplus input parameters related to differential emission measure (DEM) calculation.
 
     Optionally, ebtelplusplus can can also calculate the differential emission
@@ -138,6 +138,11 @@ class DemModel:
     use_new_tr_method: `bool`
         If true, the transition region DEM is calculated using the method
         outlined in section 3 (the appendix) of :cite:t:`klimchuk_highly_2008`.
+    use_c1_tr_correction: `bool`
+        If true, apply a correction to the transition region DEM such that
+        :math:`\int_\mathrm{TR}\mathrm{d}T\,\mathrm{DEM}_\mathrm{TR}(T)\Lambda(T)/\int_\mathrm{C}\mathrm{d}T\,\mathrm{DEM}_\mathrm{C}(T)\Lambda(T)=c_1`.
+        This ensures that the calculation of the DEM is consistent with that
+        of the calculation of :math:`c_1`.
     temperature_bins: `int`
         Number of bins to use when calculating the DEM
     temperature_min: `~astropy.units.Quantity`
@@ -147,6 +152,7 @@ class DemModel:
     """
     calculate_dem: bool = False
     use_new_tr_method: bool = True
+    use_c1_tr_correction: bool = False
     temperature_bins: int = 401
     temperature_min: u.Quantity[u.K] = 10**4.5*u.K
     temperature_max: u.Quantity[u.K] = 10**8.5*u.K
@@ -155,6 +161,7 @@ class DemModel:
         return {
             'calculate_dem': self.calculate_dem,
             'dem_use_new_tr_method': self.use_new_tr_method,
+            'dem_use_c1_tr_correction': self.use_c1_tr_correction,
             'dem_temperature_bins': self.temperature_bins,
             'dem_temperature_min': self.temperature_min.to_value('K'),
             'dem_temperature_max': self.temperature_max.to_value('K'),
