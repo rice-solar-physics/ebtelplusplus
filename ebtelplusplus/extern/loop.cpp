@@ -260,7 +260,7 @@ void Loop::CalculateDerivatives(const state_type &state, state_type &derivs, dou
   double c1 = CalculateC1(state[3],state[4],state[2]);
   double c2 = CalculateC2();
   double c3 = CalculateC3();
-  double collision_frequency = CalculateCollisionFrequency(state[3],state[2]);
+  double collision_frequency = CalculateCollisionFrequency(state[3],state[4],state[2]);
 
   xi = state[0]/state[1];
   // NOTE: The following quantities are normalized with respect to L* relative to how these
