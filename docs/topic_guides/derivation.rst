@@ -286,20 +286,20 @@ As such, the equation of state for the ions becomes,
 
 .. math::
 
-    p_i = n_ik_BT_i = \frac{1+n_\mathrm{H}/n_\mathrm{He}}{1+2n_\mathrm{H}/n_\mathrm{He}}nk_BT_i = fnk_BT_i,
+    p_i = n_ik_BT_i = \frac{1+n_\mathrm{He}/n_\mathrm{H}}{1+2n_\mathrm{He}/n_\mathrm{H}}nk_BT_i = fnk_BT_i,
 
 where as before, :math:`n=n_e=n_p` and,
 
 .. math::
 
-    f = \frac{1+n_\mathrm{H}/n_\mathrm{He}}{1+2n_\mathrm{H}/n_\mathrm{He}}.
+    f = \frac{1+n_\mathrm{He}/n_\mathrm{H}}{1+2n_\mathrm{He}/n_\mathrm{H}}.
 
 Note that introducing this factor requires the modification :math:`\xi\to\xi/f` in Eq. :eq:`ebtel-density`.
-The ratio :math:`n_\mathrm{H}/n_\mathrm{He}` is controlled by the `~ebtelplusplus.models.PhysicsModel.helium_to_hydrogen_ratio`.
+The ratio :math:`n_\mathrm{He}/n_\mathrm{H}` is controlled by the `~ebtelplusplus.models.PhysicsModel.helium_to_hydrogen_ratio`.
 Under the single-fluid assumption, the total pressure then becomes,
 
 .. math::
 
     p &= p_e + p_i, \\
       &= nk_BT_e + fnk_BT_i = nk_BT + fnk_BT, \\
-      &= (1+f)nk_BT = \frac{2+3n_\mathrm{H}/n_\mathrm{He}}{1+2n_\mathrm{H}/n_\mathrm{He}}nk_BT.
+      &= (1+f)nk_BT = \frac{2+3n_\mathrm{He}/n_\mathrm{H}}{1+2n_\mathrm{He}/n_\mathrm{H}}nk_BT.
