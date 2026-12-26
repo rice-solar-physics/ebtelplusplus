@@ -260,7 +260,7 @@ void Loop::CalculateDerivatives(const state_type &state, state_type &derivs, dou
   double c1 = CalculateC1(state[3],state[4],state[2]);
   double c2 = CalculateC2();
   double c3 = CalculateC3();
-  double collision_frequency = CalculateCollisionFrequency(state[3],state[2]);
+  double collision_frequency = CalculateCollisionFrequency(state[3],state[4],state[2]);
 
   xi = state[0]/state[1];
   // NOTE: The following quantities are normalized with respect to L* relative to how these
@@ -477,10 +477,24 @@ double Loop::CalculateAbundanceFactor(double density)
     return abundance_factor;    
 }
 
-double Loop::CalculateCollisionFrequency(double temperature_e,double density)
+double Loop::CalculateCollisionFrequency(double temperature_e,double temperature_i,double density)
 {
-  // TODO: find a reference for this formula
-  double coulomb_logarithm = 23.0 - std::log(std::sqrt(density/1.0e+13)*std::pow(BOLTZMANN_CONSTANT*temperature_e/(1.602e-9),-1.5));
+  double T_e_eV = temperature_e * 8.61733e-5;
+  double T_i_eV = temperature_i * 8.61733e-5;
+  double coulomb_logarithm;
+  if( T_e_eV < (T_i_eV * ELECTRON_MASS / PROTON_MASS))
+  {
+      coulomb_logarithm = 16.0 - 0.5*std::log(density) + 1.5*std::log(T_i_eV); 
+  }
+  else if( T_e_eV < 10.0 )
+  {
+      coulomb_logarithm = 23.0 - 0.5*std::log(density) + 1.5*std::log(T_e_eV);
+  }
+  else
+  {
+      coulomb_logarithm = 24.0 - 0.5*std::log(density) + std::log(T_e_eV);
+  }
+
   return 16.0*SQRT_PI/3.0*ELECTRON_CHARGE_POWER_4/(parameters.ion_mass_correction*PROTON_MASS*ELECTRON_MASS)*std::pow(2.0*BOLTZMANN_CONSTANT*temperature_e/ELECTRON_MASS,-1.5)*density*coulomb_logarithm;
 }
 

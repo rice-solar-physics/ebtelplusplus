@@ -38,6 +38,7 @@ private:
 
   // Calculate coulomb collision frequency
   // @temperature_e electron temperature (in K)
+  // @temperature_i ion temperature (in K)
   // @density number density (in cm${^-3}$)
   //
   // Calculate the coulomb collision frequency for binary collisions
@@ -46,7 +47,7 @@ private:
   //
   // @return coulomb collision frequency (in s^-1)
   //
-  static double CalculateCollisionFrequency(double temperature_e,double density);
+  static double CalculateCollisionFrequency(double temperature_e,double temperature_i,double density);
 
   // Calculate correction to the ion mass for He abundance
   //
